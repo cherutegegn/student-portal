@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17365d"><title>Student Portal</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="mark">SP</div><div><strong>Student Portal</strong><small>Nursing Student Information System</small></div></header>
+<main class="container">
+<section class="welcome"><p class="eyebrow">STUDENT SERVICES</p><h1>Your academic journey, in one place.</h1><p>Sign in to view your student profile and academic information.</p></section>
+<section class="panel" id="login-panel"><h2>Student sign in</h2><p class="muted">Use your Student ID and assigned password.</p>
+<form id="login-form"><label for="student-id">Student ID</label><input id="student-id" autocomplete="username" placeholder="e.g. NS-2020-001" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+<button type="submit" id="login-button" disabled>Sign in</button><p id="login-message" class="message" role="status">Firebase setup is required before sign-in can be enabled.</p></form>
+<p class="note">This is a starter page. The administrator must connect Firebase and create student accounts before students can sign in.</p></section>
+<section class="panel hidden" id="profile-panel"><div class="profile-head"><img id="student-photo" src="https://placehold.co/120x120/eaf0f7/17365d?text=Photo" alt="Student profile photo"><div><p class="eyebrow">MY PROFILE</p><h2 id="student-name">Student</h2><p id="student-number" class="muted"></p></div></div>
+<div class="details"><div><span>Department</span><strong id="department">—</strong></div><div><span>Academic year</span><strong id="academic-year">—</strong></div><div><span>Status</span><strong id="status">—</strong></div><div><span>GPA</span><strong id="gpa">—</strong></div></div></section>
+</main>
+<footer>Designed &amp; Developed by Cheru Tegegn<br><span>© 2026 Cheru Tegegn. All Rights Reserved.</span></footer>
+<script type="module" src="app.js"></script>
+</body></html>
