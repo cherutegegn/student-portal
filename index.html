@@ -1,21 +1,111 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#17365d"><title>Student Portal</title><link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<title>Student Portal</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar"><div class="mark">SP</div><div><strong>Student Portal</strong><small>Nursing Student Information System</small></div></header>
+
+<header class="topbar">
+  <div class="mark">SP</div>
+  <div>
+    <strong>Student Portal</strong>
+    <small>Nursing Student Information System</small>
+  </div>
+</header>
+
 <main class="container">
-<section class="welcome"><p class="eyebrow">STUDENT SERVICES</p><h1>Your academic journey, in one place.</h1><p>Sign in to view your student profile and academic information.</p></section>
-<section class="panel" id="login-panel"><h2>Student sign in</h2><p class="muted">Use your Student ID and assigned password.</p>
-<form id="login-form"><label for="student-id">Student ID</label><input id="student-id" autocomplete="username" placeholder="e.g. NS-2020-001" required>
-<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
-<button type="submit" id="login-button" disabled>Sign in</button><p id="login-message" class="message" role="status">Firebase setup is required before sign-in can be enabled.</p></form>
-<p class="note">This is a starter page. The administrator must connect Firebase and create student accounts before students can sign in.</p></section>
-<section class="panel hidden" id="profile-panel"><div class="profile-head"><img id="student-photo" src="https://placehold.co/120x120/eaf0f7/17365d?text=Photo" alt="Student profile photo"><div><p class="eyebrow">MY PROFILE</p><h2 id="student-name">Student</h2><p id="student-number" class="muted"></p></div></div>
-<div class="details"><div><span>Department</span><strong id="department">—</strong></div><div><span>Academic year</span><strong id="academic-year">—</strong></div><div><span>Status</span><strong id="status">—</strong></div><div><span>GPA</span><strong id="gpa">—</strong></div></div></section>
+
+<section class="welcome">
+  <p class="eyebrow">STUDENT SERVICES</p>
+  <h1>Your academic journey, in one place.</h1>
+  <p>Administrator access to manage nursing student records.</p>
+</section>
+
+<section class="panel" id="login-panel">
+  <h2>Administrator Sign In</h2>
+  <p class="muted">Sign in using your Firebase administrator account.</p>
+
+  <form id="login-form">
+    <label for="admin-email">Administrator Email</label>
+    <input id="admin-email" type="email"
+      value="cherutegegn590@gmail.com" required>
+
+    <label for="password">Password</label>
+    <input id="password" type="password"
+      placeholder="Your Firebase password" required>
+
+    <button type="submit" id="login-button">Sign In</button>
+    <p id="login-message" class="message" role="status">
+      Enter your administrator password.
+    </p>
+  </form>
+</section>
+
+<section class="panel hidden" id="admin-panel">
+
+  <div class="admin-heading">
+    <div>
+      <p class="eyebrow">ADMINISTRATOR DASHBOARD</p>
+      <h2>Student Records</h2>
+      <p class="muted" id="admin-account"></p>
+    </div>
+    <button type="button" class="secondary-button"
+      id="logout-button">Sign Out</button>
+  </div>
+
+  <h3>Add a Student</h3>
+
+  <form id="student-form" class="student-form">
+
+    <label for="new-student-id">Student ID</label>
+    <input id="new-student-id" required placeholder="Student ID">
+
+    <label for="new-student-name">Full Name</label>
+    <input id="new-student-name" required placeholder="Student full name">
+
+    <label for="new-student-department">Department</label>
+    <input id="new-student-department" required value="Nursing">
+
+    <label for="new-student-year">Academic Year</label>
+    <input id="new-student-year" required placeholder="e.g. 4th Year">
+
+    <label for="new-student-status">Status</label>
+    <select id="new-student-status">
+      <option>Active</option>
+      <option>Inactive</option>
+      <option>Graduated</option>
+    </select>
+
+    <button type="submit" id="save-student-button">
+      Save Student Record
+    </button>
+
+    <p id="admin-message" class="message" role="status"></p>
+  </form>
+
+  <h3>Registered Students</h3>
+  <div id="students-list" class="students-list">
+    Loading...
+  </div>
+
+  <p class="note">
+    Student records are stored securely in Firebase.
+    Student accounts and profile photo uploads will be configured separately.
+  </p>
+
+</section>
 </main>
-<footer>Designed &amp; Developed by Cheru Tegegn<br><span>© 2026 Cheru Tegegn. All Rights Reserved.</span></footer>
+
+<footer>
+  Designed &amp; Developed by Cheru Tegegn<br>
+  <span>© 2026 Cheru Tegegn. All Rights Reserved.</span>
+</footer>
+
 <script type="module" src="app.js"></script>
-</body></html>
+</body>
+</html>
