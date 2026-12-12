@@ -7,6 +7,41 @@
   <meta name="theme-color" content="#17365d">
   <title>Nursing Student Portal</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .profile-photo {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #dce5ef;
+      display: block;
+      margin: 12px 0;
+      background: #f1f5f9;
+    }
+    .admin-student-photo {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #f1f5f9;
+      margin: 8px 0;
+    }
+    .photo-controls {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .photo-controls input {
+      max-width: 100%;
+    }
+    .photo-message {
+      font-size: 13px;
+      display: block;
+      margin-top: 6px;
+    }
+  </style>
 </head>
 
 <body>
@@ -21,48 +56,32 @@
 
 <main class="container">
 
-  <!-- WELCOME SECTION -->
   <section class="welcome">
     <p class="eyebrow">STUDENT SERVICES</p>
     <h1>Your academic journey, in one place.</h1>
     <p>Welcome to the Nursing Student Portal.</p>
   </section>
 
-  <!-- LOGIN SECTION -->
   <section class="panel" id="login-panel">
-
     <h2>Student Sign In</h2>
     <p class="muted">Enter your Student ID and password.</p>
 
     <form id="student-login-form">
-
       <label for="student-login-id">Student ID</label>
-      <input
-        id="student-login-id"
-        type="text"
-        placeholder="Enter your Student ID"
-        required
-      >
+      <input id="student-login-id" type="text"
+        placeholder="Enter your Student ID" required>
 
       <label for="student-login-password">Password</label>
-      <input
-        id="student-login-password"
-        type="password"
-        placeholder="Your password"
-        required
-      >
+      <input id="student-login-password" type="password"
+        placeholder="Your password" required>
 
       <button type="submit" id="student-login-button">
         Student Sign In
       </button>
-
       <p id="student-login-message" class="message" role="status"></p>
-
     </form>
 
-    <!-- ADMINISTRATOR LOGIN: COLLAPSED BY DEFAULT -->
     <details style="margin-top:25px;">
-
       <summary style="cursor:pointer;font-weight:bold;padding:12px 0;">
         Administrator Sign In
       </summary>
@@ -70,51 +89,32 @@
       <p class="muted">Administrator access only.</p>
 
       <form id="login-form">
-
         <label for="admin-email">Administrator Email</label>
-        <input
-          id="admin-email"
-          type="email"
-          value="cherutegegn590@gmail.com"
-          required
-        >
+        <input id="admin-email" type="email"
+          value="cherutegegn590@gmail.com" required>
 
         <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Your administrator password"
-          required
-        >
+        <input id="password" type="password"
+          placeholder="Your administrator password" required>
 
         <button type="submit" id="login-button">
           Administrator Sign In
         </button>
-
         <p id="login-message" class="message" role="status">
           Enter your administrator password.
         </p>
-
       </form>
-
     </details>
-
   </section>
 
-  <!-- ADMINISTRATOR DASHBOARD -->
   <section class="panel hidden" id="admin-panel">
-
     <div class="admin-heading">
       <div>
         <p class="eyebrow">ADMINISTRATOR DASHBOARD</p>
         <h2>Student Records</h2>
         <p class="muted" id="admin-account"></p>
       </div>
-
-      <button
-        type="button"
-        class="secondary-button"
-        id="logout-button">
+      <button type="button" class="secondary-button" id="logout-button">
         Sign Out
       </button>
     </div>
@@ -122,7 +122,6 @@
     <h3>Add a Student</h3>
 
     <form id="student-form" class="student-form">
-
       <label for="new-student-id">Student ID</label>
       <input id="new-student-id" required placeholder="Student ID">
 
@@ -145,45 +144,38 @@
       <button type="submit" id="save-student-button">
         Save Student Record
       </button>
-
       <p id="admin-message" class="message" role="status"></p>
-
     </form>
 
     <h3>Import Students in Bulk</h3>
-
     <p class="muted">
       Paste student names and ID numbers.
       Put each name on one line and its ID on the next line.
     </p>
 
-    <textarea
-      id="bulk-student-data"
-      rows="12"
+    <textarea id="bulk-student-data" rows="12"
       placeholder="Abebe Adane&#10;1500777&#10;Adelahu Mamusha&#10;1500815"></textarea>
 
     <button type="button" id="bulk-import-button">
       Import All Students
     </button>
-
     <p id="bulk-import-message" class="message" role="status"></p>
 
     <h3>Registered Students</h3>
+    <p class="muted">
+      Select a student's photo from your phone and upload it.
+    </p>
 
     <div id="students-list" class="students-list">
       Loading...
     </div>
 
     <p class="note">
-      Student records are stored securely in Firebase.
-      Student accounts and profile photo uploads are managed separately.
+      Student records are stored in Firebase.
     </p>
-
   </section>
 
-  <!-- STUDENT DASHBOARD -->
   <section class="panel hidden" id="student-panel">
-
     <div class="admin-heading">
       <div>
         <p class="eyebrow">STUDENT DASHBOARD</p>
@@ -191,13 +183,14 @@
         <p class="muted">Your academic information</p>
       </div>
 
-      <button
-        type="button"
-        class="secondary-button"
+      <button type="button" class="secondary-button"
         id="student-logout-button">
         Sign Out
       </button>
     </div>
+
+    <img id="student-photo" class="profile-photo"
+      alt="Student profile photo" hidden>
 
     <div class="student-item">
       <strong>Student ID</strong>
@@ -218,12 +211,10 @@
       <strong>Status</strong>
       <span id="student-status"></span>
     </div>
-
   </section>
 
 </main>
 
-<!-- FOOTER -->
 <footer>
   Designed &amp; Developed by Cheru Tegegn<br>
   <span>© 2026 Cheru Tegegn. All Rights Reserved.</span>
