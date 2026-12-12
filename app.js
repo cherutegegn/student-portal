@@ -13,10 +13,15 @@ import {
   getDocs,
   query,
   where,
-  serverTimestamp
+  serverTimestamp,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const ADMIN_EMAIL = "cherutegegn590@gmail.com";
+
+// Cloudinary settings
+const CLOUD_NAME = "waxgkmd3";
+const UPLOAD_PRESET = "student_photos";
 
 const loginPanel = document.getElementById("login-panel");
 const adminPanel = document.getElementById("admin-panel");
@@ -29,8 +34,6 @@ const loginMessage = document.getElementById("login-message");
 const studentLoginMessage = document.getElementById("student-login-message");
 const adminMessage = document.getElementById("admin-message");
 const studentsList = document.getElementById("students-list");
-
-let currentStudentId = null;
 
 // ADMIN LOGIN
 loginForm.addEventListener("submit", async (event) => {
@@ -60,12 +63,8 @@ studentLoginForm.addEventListener("submit", async (event) => {
 
   try {
     const email = studentId + "@studentportal.invalid";
-
     await signInWithEmailAndPassword(auth, email, password);
-
-    currentStudentId = studentId;
     studentLoginMessage.textContent = "";
-
   } catch (error) {
     studentLoginMessage.textContent =
       "Student ID or password is incorrect, or the account has not been created.";
@@ -80,7 +79,6 @@ document.getElementById("logout-button").addEventListener("click", () => {
 });
 
 document.getElementById("student-logout-button").addEventListener("click", () => {
-  currentStudentId = null;
   signOut(auth);
 });
 
@@ -205,7 +203,92 @@ async function loadStudents() {
         student.status
       ].filter(Boolean).join(" • ");
 
-      item.append(name, details);
+      const photo = document.createElement("img");
+      photo.className = "admin-student-photo";
+      photo.alt = "Student photo";
+
+      if (student.photoUrl) {
+        photo.src = student.photoUrl;
+      } else {
+        photo.hidden = true;
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "photo-controls";
+
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/jpeg,image/png,image/webp";
+
+      const uploadButton = document.createElement("button");
+      uploadButton.type = "button";
+      uploadButton.textContent = "Upload Photo";
+
+      const status = document.createElement("span");
+      status.className = "photo-message";
+
+      uploadButton.addEventListener("click", async () => {
+        const file = fileInput.files[0];
+
+        if (!file) {
+          status.textContent = "Please select a photo first.";
+          return;
+        }
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+          status.textContent = "Choose JPG, PNG, or WEBP only.";
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          status.textContent = "Photo must be 5 MB or smaller.";
+          return;
+        }
+
+        uploadButton.disabled = true;
+        status.textContent = "Uploading photo...";
+
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("upload_preset", UPLOAD_PRESET);
+          formData.append("folder", "student-photos");
+
+          const response = await fetch(
+            `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+            {
+              method: "POST",
+              body: formData
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error?.message || "Cloudinary upload failed.");
+          }
+
+          await updateDoc(studentDoc.ref, {
+            photoUrl: result.secure_url
+          });
+
+          photo.src = result.secure_url;
+          photo.hidden = false;
+
+          status.textContent = "Photo uploaded successfully!";
+          fileInput.value = "";
+
+        } catch (error) {
+          status.textContent = "Upload failed: " + error.message;
+        } finally {
+          uploadButton.disabled = false;
+        }
+      });
+
+      controls.append(fileInput, uploadButton, status);
+      item.append(name, details, photo, controls);
       studentsList.append(item);
     });
 
@@ -235,6 +318,16 @@ async function loadStudentDashboard(studentId) {
   document.getElementById("student-year").textContent = student.academicYear || "";
   document.getElementById("student-status").textContent = student.status || "";
 
+  const photo = document.getElementById("student-photo");
+
+  if (student.photoUrl) {
+    photo.src = student.photoUrl;
+    photo.hidden = false;
+  } else {
+    photo.removeAttribute("src");
+    photo.hidden = true;
+  }
+
   loginPanel.classList.add("hidden");
   adminPanel.classList.add("hidden");
   studentPanel.classList.remove("hidden");
@@ -243,7 +336,6 @@ async function loadStudentDashboard(studentId) {
 // AUTHENTICATION STATE
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    currentStudentId = null;
     loginPanel.classList.remove("hidden");
     adminPanel.classList.add("hidden");
     studentPanel.classList.add("hidden");
@@ -268,16 +360,15 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
 
-  currentStudentId = match[1];
-
   try {
-    await loadStudentDashboard(currentStudentId);
+    await loadStudentDashboard(match[1]);
   } catch (error) {
     studentLoginMessage.textContent = error.message;
     await signOut(auth);
   }
 });
 
+// FRIENDLY ERROR MESSAGES
 function friendlyError(code) {
   const messages = {
     "auth/invalid-credential": "Incorrect email or password.",
