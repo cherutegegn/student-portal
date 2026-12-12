@@ -18,8 +18,6 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
 const ADMIN_EMAIL = "cherutegegn590@gmail.com";
-
-// Cloudinary settings
 const CLOUD_NAME = "waxgkmd3";
 const UPLOAD_PRESET = "student_photos";
 
@@ -35,35 +33,41 @@ const studentLoginMessage = document.getElementById("student-login-message");
 const adminMessage = document.getElementById("admin-message");
 const studentsList = document.getElementById("students-list");
 
-// ADMIN LOGIN
+let currentStudent = null;
+
+// ---------------- LOGIN ----------------
+
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const email = document.getElementById("admin-email").value.trim();
-  const password = document.getElementById("password").value;
-
   try {
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("admin-email").value.trim(),
+      document.getElementById("password").value
+    );
     loginMessage.textContent = "";
   } catch (error) {
     loginMessage.textContent = friendlyError(error.code);
   }
 });
 
-// STUDENT LOGIN
 studentLoginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const studentId = document.getElementById("student-login-id").value.trim();
+  const id = document.getElementById("student-login-id").value.trim();
   const password = document.getElementById("student-login-password").value;
-
   const button = document.getElementById("student-login-button");
+
   button.disabled = true;
   studentLoginMessage.textContent = "Signing in...";
 
   try {
-    const email = studentId + "@studentportal.invalid";
-    await signInWithEmailAndPassword(auth, email, password);
+    await signInWithEmailAndPassword(
+      auth,
+      id + "@studentportal.invalid",
+      password
+    );
     studentLoginMessage.textContent = "";
   } catch (error) {
     studentLoginMessage.textContent =
@@ -73,7 +77,6 @@ studentLoginForm.addEventListener("submit", async (event) => {
   }
 });
 
-// LOGOUT
 document.getElementById("logout-button").addEventListener("click", () => {
   signOut(auth);
 });
@@ -82,7 +85,8 @@ document.getElementById("student-logout-button").addEventListener("click", () =>
   signOut(auth);
 });
 
-// ADD ONE STUDENT
+// ---------------- ADMIN: ADD STUDENT ----------------
+
 document.getElementById("student-form").addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -103,7 +107,6 @@ document.getElementById("student-form").addEventListener("submit", async (event)
     event.target.reset();
     adminMessage.textContent = "Student record saved successfully.";
     await loadStudents();
-
   } catch (error) {
     adminMessage.textContent = friendlyError(error.code);
   } finally {
@@ -111,7 +114,8 @@ document.getElementById("student-form").addEventListener("submit", async (event)
   }
 });
 
-// BULK IMPORT
+// ---------------- BULK IMPORT ----------------
+
 document.getElementById("bulk-import-button").addEventListener("click", async () => {
   const textarea = document.getElementById("bulk-student-data");
   const message = document.getElementById("bulk-import-message");
@@ -121,7 +125,7 @@ document.getElementById("bulk-import-button").addEventListener("click", async ()
     .map(line => line.trim())
     .filter(Boolean);
 
-  if (lines.length === 0 || lines.length % 2 !== 0) {
+  if (!lines.length || lines.length % 2 !== 0) {
     message.textContent = "Enter each student's name followed by their ID.";
     return;
   }
@@ -165,7 +169,6 @@ document.getElementById("bulk-import-button").addEventListener("click", async ()
 
     textarea.value = "";
     await loadStudents();
-
   } catch (error) {
     message.textContent = "Import failed: " + error.message;
   } finally {
@@ -173,7 +176,8 @@ document.getElementById("bulk-import-button").addEventListener("click", async ()
   }
 });
 
-// LOAD ADMIN STUDENT LIST
+// ---------------- ADMIN: STUDENT LIST AND PHOTOS ----------------
+
 async function loadStudents() {
   studentsList.textContent = "Loading student records...";
 
@@ -188,7 +192,6 @@ async function loadStudents() {
 
     snapshot.forEach((studentDoc) => {
       const student = studentDoc.data();
-
       const item = document.createElement("div");
       item.className = "student-item";
 
@@ -235,9 +238,7 @@ async function loadStudents() {
           return;
         }
 
-        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-        if (!allowedTypes.includes(file.type)) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
           status.textContent = "Choose JPG, PNG, or WEBP only.";
           return;
         }
@@ -258,16 +259,13 @@ async function loadStudents() {
 
           const response = await fetch(
             `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-            {
-              method: "POST",
-              body: formData
-            }
+            { method: "POST", body: formData }
           );
 
           const result = await response.json();
 
           if (!response.ok) {
-            throw new Error(result.error?.message || "Cloudinary upload failed.");
+            throw new Error(result.error?.message || "Upload failed.");
           }
 
           await updateDoc(studentDoc.ref, {
@@ -276,10 +274,8 @@ async function loadStudents() {
 
           photo.src = result.secure_url;
           photo.hidden = false;
-
           status.textContent = "Photo uploaded successfully!";
           fileInput.value = "";
-
         } catch (error) {
           status.textContent = "Upload failed: " + error.message;
         } finally {
@@ -291,13 +287,13 @@ async function loadStudents() {
       item.append(name, details, photo, controls);
       studentsList.append(item);
     });
-
   } catch (error) {
     studentsList.textContent = friendlyError(error.code);
   }
 }
 
-// LOAD ONE STUDENT'S OWN RECORD
+// ---------------- STUDENT PROFILE ----------------
+
 async function loadStudentDashboard(studentId) {
   const studentQuery = query(
     collection(db, "students"),
@@ -312,7 +308,13 @@ async function loadStudentDashboard(studentId) {
 
   const student = snapshot.docs[0].data();
 
-  document.getElementById("student-name").textContent = student.fullName || "";
+  currentStudent = {
+    id: studentId,
+    name: student.fullName || "Student",
+    uid: auth.currentUser.uid
+  };
+
+  document.getElementById("student-name").textContent = currentStudent.name;
   document.getElementById("student-id-display").textContent = student.studentId || "";
   document.getElementById("student-department").textContent = student.department || "";
   document.getElementById("student-year").textContent = student.academicYear || "";
@@ -331,11 +333,404 @@ async function loadStudentDashboard(studentId) {
   loginPanel.classList.add("hidden");
   adminPanel.classList.add("hidden");
   studentPanel.classList.remove("hidden");
+
+  await loadCommunityFeatures();
+  startGraduationCountdown();
 }
 
-// AUTHENTICATION STATE
+// ---------------- FEATURE NAVIGATION ----------------
+
+document.querySelectorAll("[data-feature]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".feature-section").forEach(section => {
+      section.hidden = true;
+    });
+
+    const section = document.getElementById(button.dataset.feature);
+    if (section) {
+      section.hidden = false;
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+});
+
+// ---------------- COMMUNITY POSTS ----------------
+
+function showPosts(collectionName, elementId, emptyMessage) {
+  return async function () {
+    const container = document.getElementById(elementId);
+    container.textContent = "Loading...";
+
+    try {
+      const snapshot = await getDocs(collection(db, collectionName));
+      container.replaceChildren();
+
+      if (snapshot.empty) {
+        container.textContent = emptyMessage;
+        return;
+      }
+
+      const posts = snapshot.docs.map(doc => doc.data());
+
+      posts.sort((a, b) => {
+        const at = a.createdAt?.seconds || 0;
+        const bt = b.createdAt?.seconds || 0;
+        return bt - at;
+      });
+
+      posts.forEach(post => {
+        const entry = document.createElement("div");
+        entry.className = "feature-entry";
+
+        const author = document.createElement("strong");
+        author.textContent = post.authorName || "Student";
+
+        const body = document.createElement("p");
+        body.textContent = post.text || "";
+
+        const date = document.createElement("small");
+        date.textContent = post.createdAt?.toDate
+          ? post.createdAt.toDate().toLocaleString()
+          : "Recently posted";
+
+        entry.append(author, body, date);
+        container.append(entry);
+      });
+    } catch (error) {
+      container.textContent = "Unable to load posts. Please try again.";
+      console.error(error);
+    }
+  };
+}
+
+async function publishPost(collectionName, textValue, messageId) {
+  const message = document.getElementById(messageId);
+  const text = textValue.trim();
+
+  if (!text) {
+    message.textContent = "Please write something first.";
+    return;
+  }
+
+  if (!currentStudent) {
+    message.textContent = "Please sign in again.";
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, collectionName), {
+      authorId: currentStudent.uid,
+      authorName: currentStudent.name,
+      text,
+      createdAt: serverTimestamp()
+    });
+
+    message.textContent = "Your post was shared successfully!";
+    await loadCommunityFeatures();
+  } catch (error) {
+    message.textContent = "Unable to share. Please try again.";
+    console.error(error);
+  }
+}
+
+// MEMORY WALL
+document.getElementById("memory-submit").addEventListener("click", async () => {
+  const input = document.getElementById("memory-text");
+  await publishPost("memories", input.value, "memory-list");
+  if (document.getElementById("memory-list").textContent.includes("successfully")) {
+    input.value = "";
+  }
+});
+
+// DISCUSSIONS AND ANNOUNCEMENTS
+document.getElementById("discussion-submit").addEventListener("click", async () => {
+  const input = document.getElementById("discussion-text");
+  await publishPost("discussions", input.value, "discussion-list");
+  input.value = "";
+});
+
+// ACHIEVEMENTS
+document.getElementById("achievement-submit").addEventListener("click", async () => {
+  const title = document.getElementById("achievement-title").value.trim();
+  const description = document.getElementById("achievement-description").value.trim();
+  const message = document.getElementById("achievement-list");
+
+  if (!title || !description) {
+    message.textContent = "Enter an achievement title and description.";
+    return;
+  }
+
+  try {
+    await addDoc(collection(db, "achievements"), {
+      authorId: currentStudent.uid,
+      authorName: currentStudent.name,
+      text: title + "\n" + description,
+      createdAt: serverTimestamp()
+    });
+
+    document.getElementById("achievement-title").value = "";
+    document.getElementById("achievement-description").value = "";
+    await loadAchievements();
+  } catch (error) {
+    message.textContent = "Unable to share achievement.";
+  }
+});
+
+// ---------------- CLASS PHOTO GALLERY ----------------
+
+async function loadGallery() {
+  const container = document.getElementById("gallery-list");
+  container.textContent = "Loading photos...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "gallery"));
+    container.replaceChildren();
+
+    if (snapshot.empty) {
+      container.textContent = "No class photos shared yet.";
+      return;
+    }
+
+    const posts = snapshot.docs.map(doc => doc.data());
+    posts.sort((a, b) =>
+      (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)
+    );
+
+    posts.forEach(post => {
+      const entry = document.createElement("div");
+      entry.className = "feature-entry";
+
+      const author = document.createElement("strong");
+      author.textContent = post.authorName || "Student";
+
+      const image = document.createElement("img");
+      image.src = post.photoUrl;
+      image.alt = "Class gallery photo";
+      image.style.cssText =
+        "width:100%;max-height:350px;object-fit:contain;border-radius:10px;margin-top:10px";
+
+      const caption = document.createElement("p");
+      caption.textContent = post.caption || "";
+
+      entry.append(author, image, caption);
+      container.append(entry);
+    });
+  } catch (error) {
+    container.textContent = "Unable to load gallery.";
+  }
+}
+
+document.getElementById("gallery-submit").addEventListener("click", async () => {
+  const file = document.getElementById("gallery-file").files[0];
+  const caption = document.getElementById("gallery-caption").value.trim();
+  const message = document.getElementById("gallery-list");
+  const button = document.getElementById("gallery-submit");
+
+  if (!file) {
+    message.textContent = "Please choose a photo first.";
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 5 * 1024 * 1024) {
+    message.textContent = "Choose a JPG, PNG, or WEBP photo up to 5 MB.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Uploading photo...";
+
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", UPLOAD_PRESET);
+    formData.append("folder", "student-photos");
+
+    const response = await fetch(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+      { method: "POST", body: formData }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error?.message || "Upload failed.");
+    }
+
+    await addDoc(collection(db, "gallery"), {
+      authorId: currentStudent.uid,
+      authorName: currentStudent.name,
+      photoUrl: result.secure_url,
+      caption,
+      createdAt: serverTimestamp()
+    });
+
+    document.getElementById("gallery-file").value = "";
+    document.getElementById("gallery-caption").value = "";
+    await loadGallery();
+  } catch (error) {
+    message.textContent = "Photo sharing failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// ---------------- ACHIEVEMENT LIST ----------------
+
+async function loadAchievements() {
+  await showPosts(
+    "achievements",
+    "achievement-list",
+    "No achievements shared yet. Be the first!"
+  )();
+}
+
+// ---------------- QUIZ ----------------
+
+const quizQuestions = [
+  {
+    question: "What is the normal adult resting heart rate?",
+    options: ["40–50 beats/min", "60–100 beats/min", "110–130 beats/min", "140–160 beats/min"],
+    answer: 1,
+    explanation: "A typical normal adult resting heart rate is 60–100 beats per minute."
+  },
+  {
+    question: "Which vital sign measures the force of blood against artery walls?",
+    options: ["Temperature", "Pulse", "Blood pressure", "Respiratory rate"],
+    answer: 2,
+    explanation: "Blood pressure measures the force of blood against artery walls."
+  },
+  {
+    question: "What is the first step before touching a patient?",
+    options: ["Wear gloves", "Perform hand hygiene", "Take temperature", "Prepare medication"],
+    answer: 1,
+    explanation: "Hand hygiene is essential before patient contact."
+  },
+  {
+    question: "Which position is commonly used to help a patient with breathing difficulty?",
+    options: ["Supine", "Prone", "High Fowler's", "Trendelenburg"],
+    answer: 2,
+    explanation: "High Fowler's position can help improve breathing."
+  },
+  {
+    question: "Which route gives medication directly into a vein?",
+    options: ["Oral", "Intramuscular", "Subcutaneous", "Intravenous"],
+    answer: 3,
+    explanation: "Intravenous medication is administered directly into a vein."
+  }
+];
+
+let quizIndex = 0;
+let quizScore = 0;
+
+document.getElementById("quiz-start").addEventListener("click", () => {
+  quizIndex = 0;
+  quizScore = 0;
+  showQuizQuestion();
+});
+
+function showQuizQuestion() {
+  const container = document.getElementById("quiz-content");
+  const result = document.getElementById("quiz-result");
+  result.textContent = "";
+
+  if (quizIndex >= quizQuestions.length) {
+    container.textContent = `Quiz completed! Your score is ${quizScore} out of ${quizQuestions.length}.`;
+    result.textContent = "Keep learning and improving your nursing knowledge!";
+    const restart = document.createElement("button");
+    restart.textContent = "Try Again";
+    restart.addEventListener("click", () => {
+      quizIndex = 0;
+      quizScore = 0;
+      showQuizQuestion();
+    });
+    container.append(restart);
+    return;
+  }
+
+  const q = quizQuestions[quizIndex];
+  container.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = `Question ${quizIndex + 1} of ${quizQuestions.length}`;
+
+  const question = document.createElement("p");
+  question.textContent = q.question;
+
+  container.append(heading, question);
+
+  q.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+    button.style.display = "block";
+    button.style.width = "100%";
+
+    button.addEventListener("click", () => {
+      const correct = index === q.answer;
+      if (correct) quizScore++;
+
+      result.textContent =
+        (correct ? "Correct! " : "Not quite. ") + q.explanation;
+
+      quizIndex++;
+      const next = document.createElement("button");
+      next.textContent = quizIndex === quizQuestions.length
+        ? "See My Score"
+        : "Next Question";
+
+      next.addEventListener("click", showQuizQuestion);
+      container.replaceChildren(question, next);
+    });
+
+    container.append(button);
+  });
+}
+
+// ---------------- GRADUATION COUNTDOWN ----------------
+
+function startGraduationCountdown() {
+  const target = new Date("2027-02-07T00:00:00+03:00").getTime();
+  const display = document.getElementById("graduation-countdown");
+
+  function update() {
+    const distance = target - Date.now();
+
+    if (distance <= 0) {
+      display.textContent = "Happy Graduation! 🎓";
+      return;
+    }
+
+    const days = Math.floor(distance / 86400000);
+    const hours = Math.floor((distance % 86400000) / 3600000);
+    const minutes = Math.floor((distance % 3600000) / 60000);
+    const seconds = Math.floor((distance % 60000) / 1000);
+
+    display.textContent =
+      `${days} days, ${hours} hours, ${minutes} minutes, ${seconds} seconds`;
+  }
+
+  update();
+  if (window.countdownTimer) clearInterval(window.countdownTimer);
+  window.countdownTimer = setInterval(update, 1000);
+}
+
+// ---------------- LOAD COMMUNITY FEATURES ----------------
+
+async function loadCommunityFeatures() {
+  await Promise.all([
+    showPosts("memories", "memory-list", "No memories yet. Share the first one!"),
+    loadGallery(),
+    showPosts("discussions", "discussion-list", "No discussions yet. Start one!"),
+    loadAchievements()
+  ].map(task => typeof task === "function" ? task() : task));
+}
+
+// ---------------- AUTHENTICATION STATE ----------------
+
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    currentStudent = null;
     loginPanel.classList.remove("hidden");
     adminPanel.classList.add("hidden");
     studentPanel.classList.add("hidden");
@@ -343,10 +738,10 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   if (user.email === ADMIN_EMAIL) {
+    currentStudent = null;
     loginPanel.classList.add("hidden");
     studentPanel.classList.add("hidden");
     adminPanel.classList.remove("hidden");
-
     document.getElementById("admin-account").textContent = user.email;
     await loadStudents();
     return;
@@ -368,7 +763,8 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// FRIENDLY ERROR MESSAGES
+// ---------------- ERROR MESSAGES ----------------
+
 function friendlyError(code) {
   const messages = {
     "auth/invalid-credential": "Incorrect email or password.",
