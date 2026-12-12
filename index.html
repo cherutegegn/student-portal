@@ -1,12 +1,14 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17365d">
-<title>Student Portal</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17365d">
+  <title>Nursing Student Portal</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
 <header class="topbar">
@@ -19,240 +21,215 @@
 
 <main class="container">
 
-<section class="welcome">
-  <p class="eyebrow">STUDENT SERVICES</p>
-  <h1>Your academic journey, in one place.</h1>
-  <p>Administrator access to manage nursing student records.</p>
-</section>
+  <!-- WELCOME SECTION -->
+  <section class="welcome">
+    <p class="eyebrow">STUDENT SERVICES</p>
+    <h1>Your academic journey, in one place.</h1>
+    <p>Welcome to the Nursing Student Portal.</p>
+  </section>
 
+  <!-- LOGIN SECTION -->
+  <section class="panel" id="login-panel">
 
+    <h2>Student Sign In</h2>
+    <p class="muted">Enter your Student ID and password.</p>
 
-  <h2>Student Sign In</h2>
-  <p class="muted">Enter your Student ID and password.</p>
+    <form id="student-login-form">
 
-  <form id="student-login-form">
-    <label for="student-login-id">Student ID</label>
-    <input
-      id="student-login-id"
-      type="text"
-      placeholder="Enter your Student ID"
-      required
-    >
-
-    <label for="student-login-password">Password</label>
-    <input
-      id="student-login-password"
-      type="password"
-      placeholder="Your password"
-      required
-    >
-
-    <button type="submit" id="student-login-button">
-      Student Sign In
-    </button>
-
-    <p id="student-login-message" class="message" role="status"></p>
-  </form>
-
-  <details style="margin-top: 25px;">
-    <summary style="cursor:pointer; font-weight:bold; padding:12px 0;">
-      Administrator Sign In
-    </summary>
-
-    <p class="muted">Administrator access only.</p>
-
-    <form id="login-form">
-      <label for="admin-email">Administrator Email</label>
+      <label for="student-login-id">Student ID</label>
       <input
-        id="admin-email"
-        type="email"
-        value="cherutegegn590@gmail.com"
+        id="student-login-id"
+        type="text"
+        placeholder="Enter your Student ID"
         required
       >
 
-      <label for="password">Password</label>
+      <label for="student-login-password">Password</label>
       <input
-        id="password"
+        id="student-login-password"
         type="password"
-        placeholder="Your administrator password"
+        placeholder="Your password"
         required
       >
 
-      <button type="submit" id="login-button">
-        Administrator Sign In
+      <button type="submit" id="student-login-button">
+        Student Sign In
       </button>
 
-      <p id="login-message" class="message" role="status">
-        Enter your administrator password.
-      </p>
+      <p id="student-login-message" class="message" role="status"></p>
+
     </form>
-  </details>
 
-</section>
+    <!-- ADMINISTRATOR LOGIN: COLLAPSED BY DEFAULT -->
+    <details style="margin-top:25px;">
 
-  <h2>Administrator Sign In</h2>
-  <p class="muted">Sign in using your Firebase administrator account.</p>
+      <summary style="cursor:pointer;font-weight:bold;padding:12px 0;">
+        Administrator Sign In
+      </summary>
 
-  <form id="login-form">
-    <label for="admin-email">Administrator Email</label>
-    <input id="admin-email" type="email"
-      value="cherutegegn590@gmail.com" required>
+      <p class="muted">Administrator access only.</p>
 
-    <label for="password">Password</label>
-    <input id="password" type="password"
-      placeholder="Your Firebase password" required>
+      <form id="login-form">
 
-    <button type="submit" id="login-button">Sign In</button>
-    <p id="login-message" class="message" role="status">
-      Enter your administrator password.
+        <label for="admin-email">Administrator Email</label>
+        <input
+          id="admin-email"
+          type="email"
+          value="cherutegegn590@gmail.com"
+          required
+        >
+
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Your administrator password"
+          required
+        >
+
+        <button type="submit" id="login-button">
+          Administrator Sign In
+        </button>
+
+        <p id="login-message" class="message" role="status">
+          Enter your administrator password.
+        </p>
+
+      </form>
+
+    </details>
+
+  </section>
+
+  <!-- ADMINISTRATOR DASHBOARD -->
+  <section class="panel hidden" id="admin-panel">
+
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">ADMINISTRATOR DASHBOARD</p>
+        <h2>Student Records</h2>
+        <p class="muted" id="admin-account"></p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        id="logout-button">
+        Sign Out
+      </button>
+    </div>
+
+    <h3>Add a Student</h3>
+
+    <form id="student-form" class="student-form">
+
+      <label for="new-student-id">Student ID</label>
+      <input id="new-student-id" required placeholder="Student ID">
+
+      <label for="new-student-name">Full Name</label>
+      <input id="new-student-name" required placeholder="Student full name">
+
+      <label for="new-student-department">Department</label>
+      <input id="new-student-department" required value="Nursing">
+
+      <label for="new-student-year">Academic Year</label>
+      <input id="new-student-year" required placeholder="e.g. 4th Year">
+
+      <label for="new-student-status">Status</label>
+      <select id="new-student-status">
+        <option>Active</option>
+        <option>Inactive</option>
+        <option>Graduated</option>
+      </select>
+
+      <button type="submit" id="save-student-button">
+        Save Student Record
+      </button>
+
+      <p id="admin-message" class="message" role="status"></p>
+
+    </form>
+
+    <h3>Import Students in Bulk</h3>
+
+    <p class="muted">
+      Paste student names and ID numbers.
+      Put each name on one line and its ID on the next line.
     </p>
-  </form>
-</section>
 
-  <h3>Student Sign In</h3>
+    <textarea
+      id="bulk-student-data"
+      rows="12"
+      placeholder="Abebe Adane&#10;1500777&#10;Adelahu Mamusha&#10;1500815"></textarea>
 
-  <p class="muted">
-    Sign in using your Student ID and initial password.
-  </p>
-
-  <form id="student-login-form">
-
-    <label for="student-login-id">Student ID</label>
-    <input
-      id="student-login-id"
-      type="text"
-      placeholder="Enter your Student ID"
-      required
-    >
-
-    <label for="student-login-password">Password</label>
-    <input
-      id="student-login-password"
-      type="password"
-      placeholder="Your first name"
-      required
-    >
-
-    <button type="submit" id="student-login-button">
-      Student Sign In
+    <button type="button" id="bulk-import-button">
+      Import All Students
     </button>
 
-    <p id="student-login-message" class="message" role="status"></p>
+    <p id="bulk-import-message" class="message" role="status"></p>
 
-  </form>
+    <h3>Registered Students</h3>
 
-<section class="panel hidden" id="admin-panel">
-
-  <div class="admin-heading">
-    <div>
-      <p class="eyebrow">ADMINISTRATOR DASHBOARD</p>
-      <h2>Student Records</h2>
-      <p class="muted" id="admin-account"></p>
+    <div id="students-list" class="students-list">
+      Loading...
     </div>
-    <button type="button" class="secondary-button"
-      id="logout-button">Sign Out</button>
-  </div>
 
-  <h3>Add a Student</h3>
+    <p class="note">
+      Student records are stored securely in Firebase.
+      Student accounts and profile photo uploads are managed separately.
+    </p>
 
-  <form id="student-form" class="student-form">
+  </section>
 
-    <label for="new-student-id">Student ID</label>
-    <input id="new-student-id" required placeholder="Student ID">
+  <!-- STUDENT DASHBOARD -->
+  <section class="panel hidden" id="student-panel">
 
-    <label for="new-student-name">Full Name</label>
-    <input id="new-student-name" required placeholder="Student full name">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">STUDENT DASHBOARD</p>
+        <h2>Welcome, <span id="student-name"></span></h2>
+        <p class="muted">Your academic information</p>
+      </div>
 
-    <label for="new-student-department">Department</label>
-    <input id="new-student-department" required value="Nursing">
-
-    <label for="new-student-year">Academic Year</label>
-    <input id="new-student-year" required placeholder="e.g. 4th Year">
-
-    <label for="new-student-status">Status</label>
-    <select id="new-student-status">
-      <option>Active</option>
-      <option>Inactive</option>
-      <option>Graduated</option>
-    </select>
-
-    <button type="submit" id="save-student-button">
-      Save Student Record
-    </button>
-
-    <p id="admin-message" class="message" role="status"></p>
-  </form>
-
-  <h3>Import Students in Bulk</h3>
-
-  <p class="muted">
-    Paste student names and ID numbers. Put each name on one line and its ID on the next line.
-  </p>
-
-  <textarea
-    id="bulk-student-data"
-    rows="12"
-    placeholder="Abebe Adane&#10;1500777&#10;Adelahu Mamusha&#10;1500815">
-  </textarea>
-
-  <button type="button" id="bulk-import-button">
-    Import All Students
-  </button>
-
-  <p id="bulk-import-message" class="message" role="status"></p>
-
-  <h3>Registered Students</h3>
-
-  <div id="students-list" class="students-list">
-    Loading...
-  </div>
-
-  <p class="note">
-    Student records are stored securely in Firebase.
-    Student accounts and profile photo uploads will be configured separately.
-  </p>
-
-</section>
-  
-<section class="panel hidden" id="student-panel">
-  <div class="admin-heading">
-    <div>
-      <p class="eyebrow">STUDENT DASHBOARD</p>
-      <h2>Welcome, <span id="student-name"></span></h2>
-      <p class="muted">Your academic information</p>
+      <button
+        type="button"
+        class="secondary-button"
+        id="student-logout-button">
+        Sign Out
+      </button>
     </div>
-    <button type="button" class="secondary-button"
-      id="student-logout-button">Sign Out</button>
-  </div>
 
-  <div class="student-item">
-    <strong>Student ID</strong>
-    <span id="student-id-display"></span>
-  </div>
+    <div class="student-item">
+      <strong>Student ID</strong>
+      <span id="student-id-display"></span>
+    </div>
 
-  <div class="student-item">
-    <strong>Department</strong>
-    <span id="student-department"></span>
-  </div>
+    <div class="student-item">
+      <strong>Department</strong>
+      <span id="student-department"></span>
+    </div>
 
-  <div class="student-item">
-    <strong>Academic Year</strong>
-    <span id="student-year"></span>
-  </div>
+    <div class="student-item">
+      <strong>Academic Year</strong>
+      <span id="student-year"></span>
+    </div>
 
-  <div class="student-item">
-    <strong>Status</strong>
-    <span id="student-status"></span>
-  </div>
-</section>
+    <div class="student-item">
+      <strong>Status</strong>
+      <span id="student-status"></span>
+    </div>
+
+  </section>
 
 </main>
 
+<!-- FOOTER -->
 <footer>
   Designed &amp; Developed by Cheru Tegegn<br>
   <span>© 2026 Cheru Tegegn. All Rights Reserved.</span>
 </footer>
 
 <script type="module" src="app.js"></script>
+
 </body>
 </html>
