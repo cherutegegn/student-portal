@@ -45,6 +45,38 @@
   </form>
 </section>
 
+  <h3>Student Sign In</h3>
+
+  <p class="muted">
+    Sign in using your Student ID and initial password.
+  </p>
+
+  <form id="student-login-form">
+
+    <label for="student-login-id">Student ID</label>
+    <input
+      id="student-login-id"
+      type="text"
+      placeholder="Enter your Student ID"
+      required
+    >
+
+    <label for="student-login-password">Password</label>
+    <input
+      id="student-login-password"
+      type="password"
+      placeholder="Your first name"
+      required
+    >
+
+    <button type="submit" id="student-login-button">
+      Student Sign In
+    </button>
+
+    <p id="student-login-message" class="message" role="status"></p>
+
+  </form>
+
 <section class="panel hidden" id="admin-panel">
 
   <div class="admin-heading">
