@@ -73,7 +73,67 @@ document.getElementById("student-form").addEventListener("submit", async (event)
     button.disabled = false;
   }
 });
+document.getElementById("bulk-import-button").addEventListener("click", async () => {
+  const textarea = document.getElementById("bulk-student-data");
+  const message = document.getElementById("bulk-import-message");
+  const button = document.getElementById("bulk-import-button");
 
+  const lines = textarea.value
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0 || lines.length % 2 !== 0) {
+    message.textContent = "Please enter each student's name followed by their ID.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Importing students...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "students"));
+    const existingIds = new Set(
+      snapshot.docs.map(d => String(d.data().studentId || ""))
+    );
+
+    let imported = 0;
+    let skipped = 0;
+
+    for (let i = 0; i < lines.length; i += 2) {
+      const name = lines[i];
+      const studentId = lines[i + 1];
+
+      if (existingIds.has(studentId)) {
+        skipped++;
+        continue;
+      }
+
+      await addDoc(collection(db, "students"), {
+        fullName: name,
+        studentId: studentId,
+        department: "Nursing",
+        academicYear: "4th Year",
+        status: "Active",
+        createdAt: serverTimestamp()
+      });
+
+      existingIds.add(studentId);
+      imported++;
+    }
+
+    message.textContent =
+      `Successfully imported ${imported} students. Skipped ${skipped} duplicates.`;
+
+    textarea.value = "";
+    await loadStudents();
+
+  } catch (error) {
+    message.textContent = "Import failed: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 async function loadStudents() {
   studentsList.textContent = "Loading student records...";
 
