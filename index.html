@@ -7,49 +7,36 @@
   <meta name="theme-color" content="#17365d">
   <title>Nursing Student Portal</title>
   <meta property="og:title" content="Nursing Student Portal">
-<meta property="og:description" content="Official Nursing Student Information Portal. Designed and developed by Cheru Tegegn.">
-<meta property="og:url" content="https://cherutegegn.github.io/student-portal/">
-<meta property="og:type" content="website">
+  <meta property="og:description" content="Nursing Student Information Portal. Designed by Cheru Tegegn.">
+  <meta property="og:url" content="https://cherutegegn.github.io/student-portal/">
+  <meta property="og:type" content="website">
   <link rel="stylesheet" href="styles.css">
+
   <style>
-    .profile-photo {
-      width: 115px;
-      height: 115px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 3px solid #dce5ef;
-      display: block;
-      margin: 12px 0;
-      background: #f1f5f9;
-    }
-    .admin-student-photo {
-      width: 65px;
-      height: 65px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #f1f5f9;
-      margin: 8px 0;
-    }
-    .photo-controls {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .photo-controls input {
-      max-width: 100%;
-    }
-    .photo-message {
-      font-size: 13px;
-      display: block;
-      margin-top: 6px;
-    }
+    .profile-photo{width:115px;height:115px;border-radius:50%;object-fit:cover;border:3px solid #dce5ef;margin:12px 0}
+    .admin-student-photo{width:65px;height:65px;border-radius:50%;object-fit:cover;margin:8px 0}
+    .photo-controls{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .photo-controls input{max-width:100%}
+    .photo-message{font-size:13px;display:block;margin-top:6px}
+    .feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
+    .feature-card{background:#f7f9fc;border:1px solid #e5ebf2;border-radius:13px;padding:17px}
+    .feature-card h3{margin:0 0 8px;color:#17365d}
+    .feature-card p{font-size:14px;color:#68788e;line-height:1.5}
+    .feature-card button{width:100%}
+    .feature-section{margin-top:25px;padding-top:18px;border-top:1px solid #e5ebf2}
+    .feature-section input,.feature-section textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin:7px 0;font:inherit}
+    .feature-section textarea{min-height:90px}
+    .feature-section button{background:#17365d;color:white;border:0;border-radius:8px;padding:12px;margin:7px 5px 7px 0}
+    .feature-entry{background:#f7f9fc;border-radius:10px;padding:13px;margin:10px 0;overflow-wrap:anywhere}
+    .feature-entry small{color:#68788e}
+    .countdown{font-size:27px;font-weight:bold;color:#17365d;margin:15px 0}
+    .feature-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+    .feature-nav button{background:#eaf0f7;color:#17365d;border:0;border-radius:20px;padding:9px 13px}
+    .feature-section[hidden]{display:none}
   </style>
 </head>
 
 <body>
-
 <header class="topbar">
   <div class="mark">SP</div>
   <div>
@@ -72,41 +59,23 @@
 
     <form id="student-login-form">
       <label for="student-login-id">Student ID</label>
-      <input id="student-login-id" type="text"
-        placeholder="Enter your Student ID" required>
-
+      <input id="student-login-id" type="text" placeholder="Enter your Student ID" required>
       <label for="student-login-password">Password</label>
-      <input id="student-login-password" type="password"
-        placeholder="Your password" required>
-
-      <button type="submit" id="student-login-button">
-        Student Sign In
-      </button>
+      <input id="student-login-password" type="password" placeholder="Your password" required>
+      <button type="submit" id="student-login-button">Student Sign In</button>
       <p id="student-login-message" class="message" role="status"></p>
     </form>
 
-    <details style="margin-top:25px;">
-      <summary style="cursor:pointer;font-weight:bold;padding:12px 0;">
-        Administrator Sign In
-      </summary>
-
+    <details style="margin-top:25px">
+      <summary style="cursor:pointer;font-weight:bold;padding:12px 0">Administrator Sign In</summary>
       <p class="muted">Administrator access only.</p>
-
       <form id="login-form">
         <label for="admin-email">Administrator Email</label>
-        <input id="admin-email" type="email"
-          value="cherutegegn590@gmail.com" required>
-
+        <input id="admin-email" type="email" value="cherutegegn590@gmail.com" required>
         <label for="password">Password</label>
-        <input id="password" type="password"
-          placeholder="Your administrator password" required>
-
-        <button type="submit" id="login-button">
-          Administrator Sign In
-        </button>
-        <p id="login-message" class="message" role="status">
-          Enter your administrator password.
-        </p>
+        <input id="password" type="password" placeholder="Your administrator password" required>
+        <button type="submit" id="login-button">Administrator Sign In</button>
+        <p id="login-message" class="message" role="status">Enter your administrator password.</p>
       </form>
     </details>
   </section>
@@ -118,65 +87,37 @@
         <h2>Student Records</h2>
         <p class="muted" id="admin-account"></p>
       </div>
-      <button type="button" class="secondary-button" id="logout-button">
-        Sign Out
-      </button>
+      <button type="button" class="secondary-button" id="logout-button">Sign Out</button>
     </div>
 
     <h3>Add a Student</h3>
-
     <form id="student-form" class="student-form">
       <label for="new-student-id">Student ID</label>
       <input id="new-student-id" required placeholder="Student ID">
-
       <label for="new-student-name">Full Name</label>
       <input id="new-student-name" required placeholder="Student full name">
-
       <label for="new-student-department">Department</label>
       <input id="new-student-department" required value="Nursing">
-
       <label for="new-student-year">Academic Year</label>
       <input id="new-student-year" required placeholder="e.g. 4th Year">
-
       <label for="new-student-status">Status</label>
       <select id="new-student-status">
-        <option>Active</option>
-        <option>Inactive</option>
-        <option>Graduated</option>
+        <option>Active</option><option>Inactive</option><option>Graduated</option>
       </select>
-
-      <button type="submit" id="save-student-button">
-        Save Student Record
-      </button>
+      <button type="submit" id="save-student-button">Save Student Record</button>
       <p id="admin-message" class="message" role="status"></p>
     </form>
 
     <h3>Import Students in Bulk</h3>
-    <p class="muted">
-      Paste student names and ID numbers.
-      Put each name on one line and its ID on the next line.
-    </p>
-
-    <textarea id="bulk-student-data" rows="12"
-      placeholder="Abebe Adane&#10;1500777&#10;Adelahu Mamusha&#10;1500815"></textarea>
-
-    <button type="button" id="bulk-import-button">
-      Import All Students
-    </button>
+    <p class="muted">Put each student's name on one line and ID on the next line.</p>
+    <textarea id="bulk-student-data" rows="12" placeholder="Abebe Adane&#10;1500777&#10;Adelahu Mamusha&#10;1500815"></textarea>
+    <button type="button" id="bulk-import-button">Import All Students</button>
     <p id="bulk-import-message" class="message" role="status"></p>
 
     <h3>Registered Students</h3>
-    <p class="muted">
-      Select a student's photo from your phone and upload it.
-    </p>
-
-    <div id="students-list" class="students-list">
-      Loading...
-    </div>
-
-    <p class="note">
-      Student records are stored in Firebase.
-    </p>
+    <p class="muted">Select a student's photo from your phone and upload it.</p>
+    <div id="students-list" class="students-list">Loading...</div>
+    <p class="note">Student records are stored in Firebase.</p>
   </section>
 
   <section class="panel hidden" id="student-panel">
@@ -184,37 +125,100 @@
       <div>
         <p class="eyebrow">STUDENT DASHBOARD</p>
         <h2>Welcome, <span id="student-name"></span></h2>
-        <p class="muted">Your academic information</p>
+        <p class="muted">Your academic information and class community</p>
       </div>
-
-      <button type="button" class="secondary-button"
-        id="student-logout-button">
-        Sign Out
-      </button>
+      <button type="button" class="secondary-button" id="student-logout-button">Sign Out</button>
     </div>
 
-    <img id="student-photo" class="profile-photo"
-      alt="Student profile photo" hidden>
+    <img id="student-photo" class="profile-photo" alt="Student profile photo" hidden>
 
-    <div class="student-item">
-      <strong>Student ID</strong>
-      <span id="student-id-display"></span>
+    <div class="student-item"><strong>Student ID</strong><span id="student-id-display"></span></div>
+    <div class="student-item"><strong>Department</strong><span id="student-department"></span></div>
+    <div class="student-item"><strong>Academic Year</strong><span id="student-year"></span></div>
+    <div class="student-item"><strong>Status</strong><span id="student-status"></span></div>
+
+    <h2 style="margin-top:28px">Explore Your Student Community ❤️</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>❤️ Graduation Memory Wall</h3>
+        <p>Share your favorite memories and messages with classmates.</p>
+        <button type="button" data-feature="memory-section">Open Memory Wall</button>
+      </div>
+      <div class="feature-card">
+        <h3>📸 Class Photo Gallery</h3>
+        <p>View and share memorable class and clinical photos.</p>
+        <button type="button" data-feature="gallery-section">Open Gallery</button>
+      </div>
+      <div class="feature-card">
+        <h3>🩺 Nursing Quiz</h3>
+        <p>Test your nursing knowledge and improve your skills.</p>
+        <button type="button" data-feature="quiz-section">Start Quiz</button>
+      </div>
+      <div class="feature-card">
+        <h3>🎓 Graduation Countdown</h3>
+        <p>Count the days until our special graduation day.</p>
+        <button type="button" data-feature="countdown-section">View Countdown</button>
+      </div>
+      <div class="feature-card">
+        <h3>📢 Discussion & Announcements</h3>
+        <p>Share class information and communicate with classmates.</p>
+        <button type="button" data-feature="discussion-section">Open Discussions</button>
+      </div>
+      <div class="feature-card">
+        <h3>🏆 Student Achievements</h3>
+        <p>Celebrate your accomplishments and special moments.</p>
+        <button type="button" data-feature="achievement-section">View Achievements</button>
+      </div>
     </div>
 
-    <div class="student-item">
-      <strong>Department</strong>
-      <span id="student-department"></span>
-    </div>
+    <section class="feature-section" id="memory-section" hidden>
+      <h2>❤️ Graduation Memory Wall</h2>
+      <p>What is your favorite memory from our years together?</p>
+      <textarea id="memory-text" placeholder="Write your memories and feelings..."></textarea>
+      <button type="button" id="memory-submit">Share My Memory</button>
+      <div id="memory-list"></div>
+    </section>
 
-    <div class="student-item">
-      <strong>Academic Year</strong>
-      <span id="student-year"></span>
-    </div>
+    <section class="feature-section" id="gallery-section" hidden>
+      <h2>📸 Class Photo Gallery</h2>
+      <p>Share a memorable class or clinical-practice photo.</p>
+      <input type="file" id="gallery-file" accept="image/jpeg,image/png,image/webp">
+      <input type="text" id="gallery-caption" placeholder="Write a photo caption">
+      <button type="button" id="gallery-submit">Share Photo</button>
+      <div id="gallery-list"></div>
+    </section>
 
-    <div class="student-item">
-      <strong>Status</strong>
-      <span id="student-status"></span>
-    </div>
+    <section class="feature-section" id="quiz-section" hidden>
+      <h2>🩺 Nursing Quiz of the Day</h2>
+      <div id="quiz-content">
+        <p>Test your nursing knowledge!</p>
+        <button type="button" id="quiz-start">Start Today's Quiz</button>
+      </div>
+      <p id="quiz-result" role="status"></p>
+    </section>
+
+    <section class="feature-section" id="countdown-section" hidden>
+      <h2>🎓 Graduation Countdown</h2>
+      <p>Our expected graduation day: Tir 30, 2019 E.C.</p>
+      <div class="countdown" id="graduation-countdown">Loading countdown...</div>
+      <p>Every day brings us closer to our dream!</p>
+    </section>
+
+    <section class="feature-section" id="discussion-section" hidden>
+      <h2>📢 Class Discussion & Announcements</h2>
+      <textarea id="discussion-text" placeholder="Share an announcement or start a discussion..."></textarea>
+      <button type="button" id="discussion-submit">Post Message</button>
+      <div id="discussion-list"></div>
+    </section>
+
+    <section class="feature-section" id="achievement-section" hidden>
+      <h2>🏆 Student Achievements</h2>
+      <p>Share your academic and clinical accomplishments.</p>
+      <input type="text" id="achievement-title" placeholder="Achievement title">
+      <textarea id="achievement-description" placeholder="Describe your achievement..."></textarea>
+      <button type="button" id="achievement-submit">Share Achievement</button>
+      <div id="achievement-list"></div>
+    </section>
   </section>
 
 </main>
@@ -225,6 +229,5 @@
 </footer>
 
 <script type="module" src="app.js"></script>
-
 </body>
 </html>
