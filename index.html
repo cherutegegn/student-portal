@@ -25,7 +25,72 @@
   <p>Administrator access to manage nursing student records.</p>
 </section>
 
+<section 
 <section class="panel" id="login-panel">
+
+  <h2>Student Sign In</h2>
+  <p class="muted">Enter your Student ID and password.</p>
+
+  <form id="student-login-form">
+    <label for="student-login-id">Student ID</label>
+    <input
+      id="student-login-id"
+      type="text"
+      placeholder="Enter your Student ID"
+      required
+    >
+
+    <label for="student-login-password">Password</label>
+    <input
+      id="student-login-password"
+      type="password"
+      placeholder="Your password"
+      required
+    >
+
+    <button type="submit" id="student-login-button">
+      Student Sign In
+    </button>
+
+    <p id="student-login-message" class="message" role="status"></p>
+  </form>
+
+  <details style="margin-top: 25px;">
+    <summary style="cursor:pointer; font-weight:bold; padding:12px 0;">
+      Administrator Sign In
+    </summary>
+
+    <p class="muted">Administrator access only.</p>
+
+    <form id="login-form">
+      <label for="admin-email">Administrator Email</label>
+      <input
+        id="admin-email"
+        type="email"
+        value="cherutegegn590@gmail.com"
+        required
+      >
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        placeholder="Your administrator password"
+        required
+      >
+
+      <button type="submit" id="login-button">
+        Administrator Sign In
+      </button>
+
+      <p id="login-message" class="message" role="status">
+        Enter your administrator password.
+      </p>
+    </form>
+  </details>
+
+</section>
+
   <h2>Administrator Sign In</h2>
   <p class="muted">Sign in using your Firebase administrator account.</p>
 
