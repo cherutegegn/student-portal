@@ -11,6 +11,8 @@ import {
   collection,
   addDoc,
   getDocs,
+  query,
+  where,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 
@@ -18,34 +20,71 @@ const ADMIN_EMAIL = "cherutegegn590@gmail.com";
 
 const loginPanel = document.getElementById("login-panel");
 const adminPanel = document.getElementById("admin-panel");
+const studentPanel = document.getElementById("student-panel");
+
 const loginForm = document.getElementById("login-form");
+const studentLoginForm = document.getElementById("student-login-form");
+
 const loginMessage = document.getElementById("login-message");
+const studentLoginMessage = document.getElementById("student-login-message");
 const adminMessage = document.getElementById("admin-message");
 const studentsList = document.getElementById("students-list");
 
+let currentStudentId = null;
+
+// ADMIN LOGIN
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const email = document.getElementById("admin-email").value.trim();
   const password = document.getElementById("password").value;
-  const button = document.getElementById("login-button");
-
-  button.disabled = true;
-  loginMessage.textContent = "Signing in...";
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
+    loginMessage.textContent = "";
   } catch (error) {
     loginMessage.textContent = friendlyError(error.code);
+  }
+});
+
+// STUDENT LOGIN
+studentLoginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const studentId = document.getElementById("student-login-id").value.trim();
+  const password = document.getElementById("student-login-password").value;
+
+  const button = document.getElementById("student-login-button");
+  button.disabled = true;
+  studentLoginMessage.textContent = "Signing in...";
+
+  try {
+    const email = studentId + "@studentportal.invalid";
+
+    await signInWithEmailAndPassword(auth, email, password);
+
+    currentStudentId = studentId;
+    studentLoginMessage.textContent = "";
+
+  } catch (error) {
+    studentLoginMessage.textContent =
+      "Student ID or password is incorrect, or the account has not been created.";
   } finally {
     button.disabled = false;
   }
 });
 
+// LOGOUT
 document.getElementById("logout-button").addEventListener("click", () => {
   signOut(auth);
 });
 
+document.getElementById("student-logout-button").addEventListener("click", () => {
+  currentStudentId = null;
+  signOut(auth);
+});
+
+// ADD ONE STUDENT
 document.getElementById("student-form").addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -73,18 +112,19 @@ document.getElementById("student-form").addEventListener("submit", async (event)
     button.disabled = false;
   }
 });
+
+// BULK IMPORT
 document.getElementById("bulk-import-button").addEventListener("click", async () => {
   const textarea = document.getElementById("bulk-student-data");
   const message = document.getElementById("bulk-import-message");
   const button = document.getElementById("bulk-import-button");
 
-  const lines = textarea.value
-    .split(/\r?\n/)
+  const lines = textarea.value.split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean);
 
   if (lines.length === 0 || lines.length % 2 !== 0) {
-    message.textContent = "Please enter each student's name followed by their ID.";
+    message.textContent = "Enter each student's name followed by their ID.";
     return;
   }
 
@@ -111,7 +151,7 @@ document.getElementById("bulk-import-button").addEventListener("click", async ()
 
       await addDoc(collection(db, "students"), {
         fullName: name,
-        studentId: studentId,
+        studentId,
         department: "Nursing",
         academicYear: "4th Year",
         status: "Active",
@@ -123,7 +163,7 @@ document.getElementById("bulk-import-button").addEventListener("click", async ()
     }
 
     message.textContent =
-      `Successfully imported ${imported} students. Skipped ${skipped} duplicates.`;
+      `Imported ${imported} students. Skipped ${skipped} duplicates.`;
 
     textarea.value = "";
     await loadStudents();
@@ -134,6 +174,8 @@ document.getElementById("bulk-import-button").addEventListener("click", async ()
     button.disabled = false;
   }
 });
+
+// LOAD ADMIN STUDENT LIST
 async function loadStudents() {
   studentsList.textContent = "Loading student records...";
 
@@ -172,31 +214,74 @@ async function loadStudents() {
   }
 }
 
+// LOAD ONE STUDENT'S OWN RECORD
+async function loadStudentDashboard(studentId) {
+  const studentQuery = query(
+    collection(db, "students"),
+    where("studentId", "==", studentId)
+  );
+
+  const snapshot = await getDocs(studentQuery);
+
+  if (snapshot.empty || snapshot.size !== 1) {
+    throw new Error("Student record not found.");
+  }
+
+  const student = snapshot.docs[0].data();
+
+  document.getElementById("student-name").textContent = student.fullName || "";
+  document.getElementById("student-id-display").textContent = student.studentId || "";
+  document.getElementById("student-department").textContent = student.department || "";
+  document.getElementById("student-year").textContent = student.academicYear || "";
+  document.getElementById("student-status").textContent = student.status || "";
+
+  loginPanel.classList.add("hidden");
+  adminPanel.classList.add("hidden");
+  studentPanel.classList.remove("hidden");
+}
+
+// AUTHENTICATION STATE
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    currentStudentId = null;
     loginPanel.classList.remove("hidden");
     adminPanel.classList.add("hidden");
+    studentPanel.classList.add("hidden");
     return;
   }
 
-  if (user.email !== ADMIN_EMAIL) {
+  if (user.email === ADMIN_EMAIL) {
+    loginPanel.classList.add("hidden");
+    studentPanel.classList.add("hidden");
+    adminPanel.classList.remove("hidden");
+
+    document.getElementById("admin-account").textContent = user.email;
+    await loadStudents();
+    return;
+  }
+
+  const match = user.email.match(/^([0-9]+)@studentportal\.invalid$/);
+
+  if (!match) {
     await signOut(auth);
     loginMessage.textContent = "This account is not authorized.";
     return;
   }
 
-  loginPanel.classList.add("hidden");
-  adminPanel.classList.remove("hidden");
+  currentStudentId = match[1];
 
-  document.getElementById("admin-account").textContent = user.email;
-
-  await loadStudents();
+  try {
+    await loadStudentDashboard(currentStudentId);
+  } catch (error) {
+    studentLoginMessage.textContent = error.message;
+    await signOut(auth);
+  }
 });
 
 function friendlyError(code) {
   const messages = {
     "auth/invalid-credential": "Incorrect email or password.",
-    "auth/user-not-found": "Administrator account not found.",
+    "auth/user-not-found": "Account not found.",
     "auth/wrong-password": "Incorrect password.",
     "auth/invalid-email": "Invalid email address.",
     "auth/too-many-requests": "Too many attempts. Please wait.",
